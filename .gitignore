@@ -9,3 +9,6 @@ __pycache__/
 .DS_Store
 .env
 .env.*
+
+# Generated operational runs remain local; publish only reviewed aggregate evidence.
+/reports/

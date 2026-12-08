@@ -1,0 +1,43 @@
+|--- amount__amount <= 2016789.38
+|   |--- payment_type__type_TRANSFER <= 0.50
+|   |   |--- amount__amount <= 958825.16
+|   |   |   |--- amount__amount <= 797959.50
+|   |   |   |   |--- class: 0
+|   |   |   |--- amount__amount >  797959.50
+|   |   |   |   |--- class: 0
+|   |   |--- amount__amount >  958825.16
+|   |   |   |--- payment_type__type_CASH_IN <= 0.50
+|   |   |   |   |--- class: 0
+|   |   |   |--- payment_type__type_CASH_IN >  0.50
+|   |   |   |   |--- class: 0
+|   |--- payment_type__type_TRANSFER >  0.50
+|   |   |--- amount__amount <= 128937.09
+|   |   |   |--- amount__amount <= 222.27
+|   |   |   |   |--- class: 0
+|   |   |   |--- amount__amount >  222.27
+|   |   |   |   |--- class: 0
+|   |   |--- amount__amount >  128937.09
+|   |   |   |--- amount__amount <= 178570.07
+|   |   |   |   |--- class: 0
+|   |   |   |--- amount__amount >  178570.07
+|   |   |   |   |--- class: 0
+|--- amount__amount >  2016789.38
+|   |--- payment_type__type_CASH_OUT <= 0.50
+|   |   |--- amount__amount <= 3567615.00
+|   |   |   |--- amount__amount <= 2873530.62
+|   |   |   |   |--- class: 0
+|   |   |   |--- amount__amount >  2873530.62
+|   |   |   |   |--- class: 0
+|   |   |--- amount__amount >  3567615.00
+|   |   |   |--- amount__amount <= 10000956.00
+|   |   |   |   |--- class: 0
+|   |   |   |--- amount__amount >  10000956.00
+|   |   |   |   |--- class: 0
+|   |--- payment_type__type_CASH_OUT >  0.50
+|   |   |--- amount__amount <= 2625523.12
+|   |   |   |--- class: 1
+|   |   |--- amount__amount >  2625523.12
+|   |   |   |--- amount__amount <= 3571228.62
+|   |   |   |   |--- class: 1
+|   |   |   |--- amount__amount >  3571228.62
+|   |   |   |   |--- class: 1
