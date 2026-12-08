@@ -1,0 +1,96 @@
+{
+  "dataset_label": "paysim",
+  "input_sha256": "16910f90577b0d981bf8ff289714510bb89bc71bff7d3f220f024e287e4eea6b",
+  "code_sha256": "e0e1d3084ab6aa702a3bd15cff70384a74865a27922f9d72bc47d127af3447e7",
+  "python": "3.14.6",
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1"
+  },
+  "config": {
+    "daily_capacity": 100,
+    "review_cost": 5.0,
+    "false_positive_cost": 2.0,
+    "loss_fraction": 0.5,
+    "review_effectiveness": 0.8,
+    "priority": "score_amount",
+    "max_depth": 4,
+    "min_samples_leaf": 100,
+    "random_state": 42
+  },
+  "quality": {
+    "rows": 6362620,
+    "fraud_labels": 8213,
+    "duplicate_four_column_rows": 7597,
+    "duplicate_action": "retained: four columns are not a transaction identifier"
+  },
+  "splits": {
+    "train": {
+      "rows": 6008416,
+      "fraud_labels": 4857,
+      "min_step": 1,
+      "max_step": 432,
+      "days": 18,
+      "fraud_rate": 0.0008083661317725004
+    },
+    "validation": {
+      "rows": 192778,
+      "fraud_labels": 1516,
+      "min_step": 433,
+      "max_step": 576,
+      "days": 6,
+      "fraud_rate": 0.0078639678801523
+    },
+    "test": {
+      "rows": 161426,
+      "fraud_labels": 1840,
+      "min_step": 577,
+      "max_step": 743,
+      "days": 7,
+      "fraud_rate": 0.011398411656114877
+    }
+  },
+  "features": [
+    "type",
+    "amount"
+  ],
+  "selected_on": "validation only",
+  "selected_threshold": 0.010607979734008866,
+  "ranking_score": "uncalibrated tree score; score_amount is an exposure proxy, not expected loss",
+  "test_average_precision": 0.28383456159087206,
+  "test_brier_score": 0.00960818523137425,
+  "test_prevalence_baseline": 0.011398411656114877,
+  "test_policy": {
+    "threshold": 0.010607979734008866,
+    "transactions": 161426,
+    "alerts": 933,
+    "reviewed": 622,
+    "overflow": 311,
+    "overflow_days": 3,
+    "true_positives_reviewed": 439,
+    "false_positives_reviewed": 183,
+    "false_negatives_unreviewed": 1401,
+    "true_negatives_unreviewed": 159403,
+    "review_precision": 0.7057877813504824,
+    "review_recall": 0.23858695652173914,
+    "review_false_positive_rate": 0.0011467171305753637,
+    "alert_recall_before_capacity": 0.26467391304347826,
+    "review_rate": 0.0038531587228823115,
+    "reviewed_fraud_amount": 2228910749.3100004,
+    "unreviewed_fraud_amount": 737735084.33,
+    "loss_proxy": 591758617.096,
+    "review_cost_proxy": 3110.0,
+    "friction_cost_proxy": 366.0,
+    "total_cost_proxy": 591762093.096
+  },
+  "limits": [
+    "Offline end-of-day batch; no real-time claim",
+    "No backlog carry-forward",
+    "Full capacity granted on partially observed days",
+    "Labels assumed available before each phase",
+    "Illustrative costs in dataset units, not GBP or realised savings",
+    "PaySim simulation is not securities settlement",
+    "No production deployment"
+  ]
+}

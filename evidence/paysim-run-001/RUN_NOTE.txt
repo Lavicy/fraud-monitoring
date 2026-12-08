@@ -1,0 +1,4 @@
+Dataset label: paysim
+Actual computed outputs for this input only. Inspect manifest.json before quoting any metric.
+Costs are hypothetical scenario proxies. Review selection is not confirmed fraud prevention.
+CAPACITY_ESCALATION rows remain unreviewed in this experiment; no rollover is modelled.

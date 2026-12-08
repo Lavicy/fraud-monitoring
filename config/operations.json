@@ -1,0 +1,11 @@
+{
+  "daily_capacity": 100,
+  "review_cost": 5.0,
+  "false_positive_cost": 2.0,
+  "loss_fraction": 0.5,
+  "review_effectiveness": 0.8,
+  "priority": "score_amount",
+  "max_depth": 4,
+  "min_samples_leaf": 100,
+  "random_state": 42
+}

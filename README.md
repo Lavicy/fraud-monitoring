@@ -1,45 +1,103 @@
-# Fraud monitoring
+# Transaction Fraud Monitoring & Operational Risk Analysis
 
-During my bank internship, I came across situations involving fraudulent transfers. This made me interested in looking at transaction data more closely: which types of payment have a higher proportion of fraud, and what should we look at when monitoring changes in activity?
+A Python project exploring how fraud detection can support operational decisions when review capacity is limited.
 
-For this project, I used the public PaySim dataset rather than bank or customer records.
+Using the public **PaySim dataset**, I examine which transactions receive fraud alerts, which alerts can realistically be reviewed, what remains unresolved, and how different thresholds affect workload and risk.
 
-The dataset contains about 6.4 million simulated mobile-money transactions. Each record includes a transaction type, amount, time step and fraud label. I focused on summarising and comparing these records using Python, pandas and Matplotlib. The analysis is in [fraud_analysis.ipynb](fraud_analysis.ipynb).
+## Project Overview
 
-## How I approached the analysis
+The dataset contains **6,362,620 simulated mobile-money transactions**, including **8,213 fraud-labelled records**. It does not contain real bank or customer records.
 
-I started with four columns: time, payment type, amount and fraud label. The first checks look for missing values, negative amounts and labels other than 0 or 1.
+The project combines descriptive transaction analysis with an interpretable **Decision Tree** model and a capacity-limited review process.
 
-Next, I grouped the records by payment type and compared both fraud counts and fraud rates. This matters because the payment types have very different numbers of transactions. Comparing counts alone would give an incomplete picture.
+The central question is:
 
-For transaction amounts, I compared the mean and median and plotted the distributions for fraud and non-fraud records. Using both measures helps show whether a few large payments are pulling the average upwards. The histogram uses a log scale transformation to make large and small amounts easier to compare.
+> How should a team prioritise fraud alerts when increasing detection also increases false positives and review workload?
 
-The notebook also groups the hourly records into simulation days and plots transaction counts, fraud percentages and average amounts over time. It then breaks down the complete day with the highest fraud percentage by payment type. The idea is to move from an overall pattern to a smaller group of records that can be examined more closely. Days with fewer than 24 observed hours are left out of the trend charts.
+## Approach
 
-## What I found
+- **Data validation:** Check missing values, transaction amounts, payment types, time steps and fraud labels. Count repeated records without automatically deleting potentially legitimate transactions.
+- **Exploratory analysis:** Compare fraud counts and rates across payment types, transaction amounts and simulation days.
+- **Chronological evaluation:** Separate earlier training data, a validation period for threshold selection, and a later held-out test period.
+- **Risk-based prioritisation:** Rank eligible alerts using model score × transaction amount as an exposure proxy.
+- **Capacity analysis:** Apply an illustrative limit of **100 reviews per simulation day** and record alerts that exceed capacity.
+- **Cost-sensitive threshold selection:** Compare hypothetical residual fraud exposure, review costs and false-positive costs.
 
-There are **8,213 fraud-labelled records out of 6,362,620 transactions**, or about **0.129%**. All of these fraud records fall under TRANSFER and CASH_OUT in this dataset.
+Model scores are not calibrated probabilities, and score × amount is not a measured expected financial loss.
 
-| Payment type | Total transactions | Fraud records | Fraud rate |
-|---|---:|---:|---:|
-| TRANSFER | 532,909 | 4,097 | 0.769% |
-| CASH_OUT | 2,237,500 | 4,116 | 0.184% |
+## Results
 
-The clearest finding is that these two types have almost the same number of fraud records, but very different fraud rates. TRANSFER has about **4.2 times the fraud rate** of CASH_OUT. Expressed per 10,000 transactions, that is roughly **77 fraud records for TRANSFER compared with 18 for CASH_OUT**.
+The validation-selected threshold was approximately **0.010608**. Applied unchanged to the held-out test period:
 
-This is why I would look at rates alongside counts when comparing payment types. CASH_OUT has slightly more fraud records, but a much larger volume of transactions. The same reasoning applies to daily monitoring: if a percentage rises, it is worth checking whether fraud counts increased or total transaction counts fell.
+| Measure | Result |
+|---|---:|
+| Test transactions | 161,426 |
+| Fraud-labelled transactions | 1,840 |
+| Alerts generated | 933 |
+| Transactions selected for review | 622 |
+| Alerts exceeding daily capacity | 311 |
+| Fraud-labelled transactions selected | 439 |
+| Review precision | 70.58% |
+| Review recall | 23.86% |
 
-The main outcome is a clearer comparison of where fraud labels are concentrated in this dataset, together with a notebook for examining changes in activity. These are simulated payments, so the findings do not establish how a real bank would perform. Transaction amounts also do not tell us the final financial loss.
+Review recall measures the proportion of fraud-labelled transactions selected for review; it does not establish that fraud was prevented.
 
-## Run it
+## What the Analysis Showed
 
-Use Python 3.10 or newer. Download the CSV following [data/README.md](data/README.md), then run these commands from the project folder:
+Generating an alert and reviewing it are different operational outcomes. Limited capacity leaves unresolved cases even when the model has flagged them.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m notebook fraud_analysis.ipynb
-```
+The validation-selected policy did **not** achieve the lowest hypothetical cost on the test period. Making every transaction eligible before daily ranking produced a lower cost proxy, but also created a much larger unresolved queue. The simplified cost model does not capture all the costs of managing that queue.
 
-On Windows, activate with `.venv\Scripts\activate`. Run the notebook cells in order and allow a few GB of free memory.
+These findings show why a threshold should be assessed alongside operational capacity, unresolved exposure and performance on later data.
+
+## Limitations and Reflection
+
+**1. Simulation results do not establish real-world performance.**
+
+PaySim represents simulated payment behaviour. Fraud prevalence increased from approximately **0.081% in training to 1.140% in testing**, creating materially different evaluation conditions. Further validation would require appropriately authorised, representative data and reliable investigation outcomes.
+
+**2. Fraud coverage remains limited.**
+
+The selected policy reviewed 439 of 1,840 fraud-labelled transactions in the test period. This leaves substantial residual exposure. The model uses only payment type and amount, so its results do not support using it as a standalone fraud control.
+
+**3. The preferred threshold depends on assumptions.**
+
+Daily capacity, review costs, loss fractions and review effectiveness are illustrative inputs rather than observed business estimates. Different assumptions could lead to a different decision. Probability calibration also remains unvalidated, limiting how confidently model scores can be interpreted.
+
+**4. The workflow is an offline prototype.**
+
+It allocates reviews using each simulation day's complete batch. It does not model real-time arrivals, review duration or backlog carried into later days. Overflow is recorded, but case ownership, escalation notifications, audit trails, access controls and production monitoring are not implemented.
+
+The main reflection is that **a model score alone is insufficient to justify an operational decision**. A useful workflow also needs credible assumptions, sufficient review capacity, clear accountability and evidence that its performance remains acceptable over time.
+
+## Next Steps
+
+Further work would focus on probability calibration, more realistic cost and capacity assumptions, and backlog management. Any live application would require additional validation and a controlled shadow-mode trial.
+
+## Reproducibility
+
+The project includes:
+
+- Automated tests covering data validation, cost calculations, ranking, capacity limits and separation of training, validation and test data.
+- Run records containing configuration, package versions and input/code fingerprints.
+- Readable model rules, policy comparisons and daily control reports.
+- An analysis notebook for inspecting trade-offs and workload.
+
+**14 automated tests passed**, and the full PaySim analysis was completed. These checks verify the implemented workflow; they do not establish production readiness.
+
+## Explore the Project
+
+- [Run instructions and output guide](docs/running.md)
+- [Original transaction analysis](fraud_analysis.ipynb)
+- [Model and operational analysis code](fraud_ops.py)
+- [Results and visual walkthrough](operational_analysis.ipynb)
+- [Full findings and limitations](docs/results.md)
+- [Methodology](docs/methodology.md)
+- [Operational control runbook](docs/controls.md)
+- [Dataset instructions](data/README.md)
+
+## Scope
+
+This project demonstrates transferable skills in data validation, exception prioritisation, operational risk analysis and communicating trade-offs.
+
+It analyses simulated mobile-money payments. It does not model securities settlement, custody or fund accounting, and no actual financial savings or production performance are claimed.
